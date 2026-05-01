@@ -1,0 +1,367 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   MOBILE-FIRST DESIGN TOKENS
+   All sizes are calibrated for 375px first, scale up.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --color-bg: #f6f1e8;
+  --color-bg-deep: #efe7d8;
+  --color-surface: #ffffff;
+  --color-paper: #fbf6ec;
+
+  --color-ink: #1c1108;
+  --color-ink-soft: #3d2814;
+  --color-muted: #8a7560;
+  --color-line: #e6dcc9;
+  --color-line-soft: #efe7d8;
+
+  --color-amber-50: #fff8e8;
+  --color-amber-100: #ffeed1;
+  --color-amber-200: #ffd99a;
+  --color-amber-300: #ffc66e;
+  --color-amber-500: #e09934;
+  --color-amber-600: #c97f1f;
+  --color-amber-700: #9c5e0f;
+
+  --color-clay: #b54414;
+  --color-clay-hover: #8c2f08;
+  --color-cream: #fdf6e8;
+
+  /* Type — mobile-first scale */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Layout — mobile-first gutters */
+  --gutter: clamp(20px, 5vw, 80px);
+  --content-max: 1400px;
+  --content-narrow: 800px;
+}
+
+/* ─── Base ─────────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 17px; /* mobile-first: never shrink below readable */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "ss02", "cv11";
+  overflow-x: hidden; /* prevent horizontal scroll on mobile */
+}
+
+::selection { background: var(--color-amber-300); color: var(--color-ink); }
+
+/* Subtle paper grain — adds editorial warmth */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.07 0 0 0 0 0.04 0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* Tap targets — minimum 44px on touch */
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Display type — Fraunces with editorial swagger */
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0;
+  font-feature-settings: "ss01", "swsh";
+  letter-spacing: -0.02em;
+}
+
+.font-display-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--color-amber-700);
+}
+
+/* ─── Animations ───────────────────────────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slow-zoom {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.1); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes slide-up-mobile {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.animate-fade-up { animation: fade-up 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-fade-in { animation: fade-in 1.4s ease-out both; }
+.animate-slow-zoom { animation: slow-zoom 22s ease-out forwards; }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.85s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ─── Magazine flourishes ──────────────────────────────────── */
+.section-num {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-amber-600);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+.underline-amber {
+  background-image: linear-gradient(transparent 60%, rgba(255, 198, 110, 0.5) 60%, rgba(255, 198, 110, 0.5) 92%, transparent 92%);
+  padding-inline: 0.05em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* ─── Desktop-only typographic polish ───────────────────────── */
+@media (min-width: 1024px) {
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+/* ─── Card lift utility ─────────────────────────────────────── */
+.card-lift {
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.card-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* ─── Subtle hero parallax on scroll (CSS-only) ─────────────── */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .hero-photo {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+}
+
+/* ─── Section progress rail (desktop only) ─────────────────── */
+.rail {
+  position: fixed;
+  top: 50%;
+  left: 28px;
+  transform: translateY(-50%);
+  z-index: 30;
+  pointer-events: auto;
+}
+.rail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-muted);
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: color 0.3s ease, opacity 0.3s ease;
+  opacity: 0.5;
+}
+.rail-item:hover { opacity: 1; color: var(--color-ink); }
+.rail-item.is-active { opacity: 1; color: var(--color-ink); }
+.rail-item.is-active::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 1px;
+  background: var(--color-amber-700);
+}
+.rail-item:not(.is-active)::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* On dark sections, rail flips to cream */
+.rail-item[data-on-dark="true"] { color: rgba(253, 246, 232, 0.45); }
+.rail-item[data-on-dark="true"].is-active,
+.rail-item[data-on-dark="true"]:hover { color: var(--color-cream); }
+
+/* ─── Subtle link underline ─────────────────────────────────── */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  padding-bottom: 1px;
+}
+.link-underline:hover {
+  background-size: 100% 1px;
+}
+
+/* ─── Live ticker pulsing dot ──────────────────────────────── */
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 60, 36, 0.8); }
+  50% { box-shadow: 0 0 0 8px rgba(229, 60, 36, 0); }
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #e53c24;
+  animation: live-pulse 1.6s ease-out infinite;
+  display: inline-block;
+}
+
+/* ─── Hand-drawn SVG underline ─────────────────────────────── */
+.draw-line path {
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: draw 1.4s 0.6s ease-out forwards;
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ─── Letter-by-letter hero reveal ─────────────────────────── */
+.word-reveal {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.word-reveal > span {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: word-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes word-rise {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
+/* ─── Drop cap (desktop only) ─────────────────────────────── */
+@media (min-width: 1024px) {
+  .drop-cap::first-letter {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 4.2em;
+    line-height: 0.85;
+    float: left;
+    margin: 0.08em 0.12em 0 0;
+    color: var(--color-amber-700);
+  }
+}
+
+/* ─── Tactile button — deeper shadow on press ──────────────── */
+.btn-tactile {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.btn-tactile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 38px -14px rgba(28, 17, 8, 0.65);
+}
+.btn-tactile:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 18px -10px rgba(28, 17, 8, 0.5);
+}
+
+/* ─── Dual marquee — second row reverse direction ──────────── */
+@keyframes marquee-rev {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+/* ─── Scroll progress bar ──────────────────────────────────── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  background: rgba(28, 17, 8, 0.04);
+}
+.scroll-progress > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-amber-500), var(--color-clay));
+  width: 0;
+  transition: width 0.05s linear;
+}
+
+/* ─── Interactive dot tooltip ──────────────────────────────── */
+.dot-cell {
+  position: relative;
+  cursor: pointer;
+}
+.dot-cell:hover {
+  transform: scale(1.18);
+  z-index: 5;
+}
+.dot-cell::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 10;
+}
+.dot-cell:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
